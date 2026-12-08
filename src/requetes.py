@@ -5,12 +5,15 @@ engine = create_engine("postgresql+psycopg2://usine:usine_dev@localhost:5432/usi
 
 requete = """
 SELECT poste,
+       COUNT(*) AS minutes_totales,
+       SUM(CASE WHEN etat = 'PRODUCTION' THEN 1 ELSE 0 END) AS minutes_prod,
        SUM(pieces_produites) AS produites,
-       SUM(pieces_rebut)     AS rebuts,
-       ROUND(100.0 * SUM(pieces_rebut) / SUM(pieces_produites), 2) AS taux_rebut_pct
+       SUM(pieces_bonnes) AS bonnes,
+       ROUND(100.0 * SUM(CASE WHEN etat = 'PRODUCTION' THEN 1 ELSE 0 END) / COUNT(*), 1) AS dispo_pct,
+       ROUND(100.0 * SUM(pieces_bonnes) / SUM(pieces_produites), 1) AS qualite_pct
 FROM production
 GROUP BY poste
-ORDER BY taux_rebut_pct DESC;
+ORDER BY poste;
 """
 
 print(pd.read_sql(requete, engine))
